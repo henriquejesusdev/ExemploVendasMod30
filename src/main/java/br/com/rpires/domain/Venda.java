@@ -13,12 +13,28 @@ import anotacao.ColunaTabela;
 import anotacao.Tabela;
 import anotacao.TipoChave;
 import br.com.rpires.dao.Persistente;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 
 /**
  * @author rodrigo.pires
  *
  */
 @Tabela("TB_VENDA")
+@Entity
+@Table(name = "TB_VENDA")
 public class Venda implements Persistente {
 	
 	public enum Status {
@@ -34,25 +50,37 @@ public class Venda implements Persistente {
 		}
 	}
 	
+	@Id
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "venda_seq")
+	@SequenceGenerator(name = "venda_seq", sequenceName = "sq_venda", allocationSize = 1)
+	@Column(name = "id")
 	@ColunaTabela(dbName = "id", setJavaName = "setId")
 	private Long id;
 
+	@Column(name = "codigo", nullable = false, unique = true, length = 10)
 	@TipoChave("getCodigo")
 	@ColunaTabela(dbName = "codigo", setJavaName = "setCodigo")
 	private String codigo;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "id_cliente_fk", nullable = false)
 	@ColunaTabela(dbName = "id_cliente_fk", setJavaName = "setIdClienteFk")
 	private Cliente cliente;
 	
+	@OneToMany(mappedBy = "venda", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
 	//@ColunaTabela(dbName = "id", setJavaName = "setId")
 	private Set<ProdutoQuantidade> produtos;
 	
+	@Column(name = "valor_total", nullable = false, precision = 10, scale = 2)
 	@ColunaTabela(dbName = "valor_total", setJavaName = "setValorTotal")
 	private BigDecimal valorTotal;
 	
+	@Column(name = "data_venda", nullable = false)
 	@ColunaTabela(dbName = "data_venda", setJavaName = "setDataVenda")
 	private Instant dataVenda;
 	
+	@Enumerated(EnumType.STRING)
+	@Column(name = "status_venda", nullable = false, length = 50)
 	@ColunaTabela(dbName = "status_venda", setJavaName = "setStatus")
 	private Status status;
 	
@@ -91,6 +119,7 @@ public class Venda implements Persistente {
 			// Criar fabrica para criar ProdutoQuantidade
 			ProdutoQuantidade prod = new ProdutoQuantidade();
 			prod.setProduto(produto);
+			prod.setVenda(this);
 			prod.adicionar(quantidade);
 			produtos.add(prod);
 		}
@@ -177,6 +206,9 @@ public class Venda implements Persistente {
 
 	public void setProdutos(Set<ProdutoQuantidade> produtos) {
 		this.produtos = produtos;
+		if (this.produtos != null) {
+			this.produtos.forEach(prod -> prod.setVenda(this));
+		}
 	}
 	
 	
