@@ -13,7 +13,7 @@ import org.junit.runners.Suite;
 @RunWith(Suite.class)
 @Suite.SuiteClasses({ ClienteServiceTest.class, ClienteDAOTest.class,
 	ProdutoServiceTest.class, ProdutoDAOTest.class,
-	VendaDAOTest.class})
+	VendaDAOTest.class, MultiBancoServiceTest.class})
 public class AllTests {
 
 }
