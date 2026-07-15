@@ -7,39 +7,60 @@ import anotacao.ColunaTabela;
 import anotacao.Tabela;
 import anotacao.TipoChave;
 import br.com.rpires.dao.Persistente;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 
 /**
  * @author rodrigo.pires
  *
  */
 @Tabela("TB_CLIENTE")
+@Entity
+@Table(name = "TB_CLIENTE")
 public class Cliente implements Persistente {
 	
+	@Id
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "cliente_seq")
+	@SequenceGenerator(name = "cliente_seq", sequenceName = "sq_cliente", allocationSize = 1)
+	@Column(name = "id")
 	@ColunaTabela(dbName = "id", setJavaName = "setId")
 	private Long id;
 	
+	@Column(name = "nome", nullable = false, length = 50)
 	@ColunaTabela(dbName = "nome", setJavaName = "setNome")
 	private String nome;
 	
+	@Column(name = "cpf", nullable = false, unique = true)
 	@TipoChave("getCpf")
 	@ColunaTabela(dbName = "cpf", setJavaName = "setCpf")
     private Long cpf;
     
+	@Column(name = "tel", nullable = false)
 	@ColunaTabela(dbName = "tel", setJavaName = "setTel")
     private Long tel;
 
+	@Column(name = "email", nullable = false, length = 100)
 	@ColunaTabela(dbName = "email", setJavaName = "setEmail")
     private String email;
     
+	@Column(name = "endereco", nullable = false, length = 50)
 	@ColunaTabela(dbName = "endereco", setJavaName = "setEnd")
     private String end;
     
+	@Column(name = "numero", nullable = false)
 	@ColunaTabela(dbName = "numero", setJavaName = "setNumero")
     private Integer numero;
     
+	@Column(name = "cidade", nullable = false, length = 50)
 	@ColunaTabela(dbName = "cidade", setJavaName = "setCidade")
     private String cidade;
     
+	@Column(name = "estado", nullable = false, length = 50)
 	@ColunaTabela(dbName = "estado", setJavaName = "setEstado")
     private String estado;
     
